@@ -1,72 +1,62 @@
 # Arena Wisata Theme
 
-Custom WordPress theme based on the three Fresh Consultant design references: training catalog, training detail, and a three-step registration form.
+Custom WordPress theme for the Arena Wisata Mandiri Fullstack Website Developer assignment. The repository root is the theme directory. Its visual direction follows the supplied Fresh Consultant references, including the training catalog, training detail, and registration flow.
+
+## Features
+
+- Responsive home, training catalog, training detail, registration, contact, article, and activity pages.
+- WordPress menus, featured images, custom post types for training and activity, and a training category taxonomy.
+- Catalog search and filters for category, method, certification, location, and sorting.
+- Training detail sections for curriculum, requirements, facilities, method, schedule, and related programs.
+- Registration and contact forms with server-side validation, nonce checks, sanitization, database storage for inquiries, and SweetAlert2 feedback.
+- Mobile navigation, reduced-motion support, hover transitions, and scroll reveal animations.
 
 ## Technology
 
-- WordPress and PHP
-- HTML5, CSS3, and vanilla JavaScript
-- WordPress Media Library featured images
-- WordPress custom post type and taxonomy for training content
+WordPress, PHP, HTML5, CSS3, vanilla JavaScript, and MySQL/MariaDB. No frontend framework is used.
 
-## Main features
+## Installation
 
-- Responsive header, mobile navigation, search panel, and shared footer.
-- Training catalog with keyword search, category, method, certification, location, and sort filters.
-- Training detail pages with metadata, modules, requirements, facilities, methods, schedule table, contact form, and related courses.
-- Three-step registration form with browser validation and an email notification to the WordPress administration address.
-- Company name, address, phone, email, and social profile URLs configurable in **Appearance → Customize → Informasi perusahaan Arena Wisata**.
-- WordPress title support, menus, featured images, `wp_head()`, `wp_footer()`, and `wp_nav_menu()`.
+The WordPress database and Media Library uploads are not included in this repository.
 
-## Theme structure
+1. Set up a WordPress site with a database using Laragon or another compatible local server.
+2. Clone this repository directly into `wp-content/themes/arena-wisata-theme`.
+3. Keep `wp-config.php` in the WordPress root. Create it from `wp-config-sample.php` and enter your local database settings. Never add it to this repository.
+4. In **Appearance → Themes**, activate **Arena Wisata Theme**.
+5. In **Settings → Permalinks**, save once to refresh WordPress routes.
+6. Create pages with the slugs `artikel`, `aktivitas`, `kontak`, and `pendaftaran`. Choose the **Kontak** and **Pendaftaran Pelatihan** templates where available.
+7. Assign menus under **Appearance → Menus**. A primary navigation fallback is available when no menu is assigned.
+8. Configure company details and social links in **Appearance → Customize → Informasi perusahaan Arena Wisata**.
 
-```text
-arena-wisata-theme/
-├── style.css
-├── functions.php
-├── index.php
-├── header.php
-├── footer.php
-├── front-page.php
-├── archive-training.php
-├── single-training.php
-├── page.php
-├── page-register.php
-├── 404.php
-├── template-parts/
-│   └── training-card.php
-└── assets/
-    ├── css/main.css
-    ├── js/main.js
-    └── images/
-```
+## Managing content
 
-## Installation and activation
-
-1. Copy `arena-wisata-theme` into `wp-content/themes/`.
-2. Open **Appearance → Themes** in WordPress and activate **Arena Wisata Theme**.
-3. Open **Settings → Permalinks** and save once to refresh the custom training URLs.
-4. Add a page titled **Pendaftaran** with slug `pendaftaran`, then choose the **Pendaftaran Pelatihan** page template. The detail-page buttons use this page and pass the selected course as `training_id`.
-5. Assign the **Navigasi utama** and **Navigasi footer** menus at **Appearance → Menus**. The theme includes a small fallback menu when no primary menu is assigned.
-6. Update company details and social links in **Appearance → Customize → Informasi perusahaan Arena Wisata**.
-
-## Adding training content
+### Training
 
 1. Open **Pelatihan → Tambah pelatihan**.
-2. Enter the title and description. The description appears under **Tentang Pelatihan**.
-3. Set a featured image in the WordPress Media Library.
-4. Add a category and fill **Informasi pelatihan**: method, location, dates, and certificate. Leave the certificate field blank for the **Non Sertifikasi** group.
-5. Add modules, requirements, facilities, methods, and schedules one item per line. In the modules field, start groups with `# Nama Kelompok`. Schedule lines use `Tanggal | Tempat | Kota`.
-6. Publish. The course appears in the catalog and gets its own detail page.
+2. Add the title, description, category, and featured image.
+3. Complete **Informasi pelatihan** for method, location, dates, and certification.
+4. Enter curriculum, requirements, facilities, methods, and schedule rows. Start curriculum groups with `# Nama Kelompok`; schedule rows use `Tanggal | Tempat | Kota`.
+5. Publish the post. It appears in the catalog and has its own detail page.
 
-## Registration email
+### Activities and articles
 
-The registration form sends the submitted details to the WordPress **Administration Email Address** in **Settings → General** using `wp_mail()`. A success message appears only when WordPress reports the email as sent. Local development environments often need an SMTP plugin or a configured mail server for delivery; a successful `wp_mail()` result confirms handoff, not arrival in the inbox.
+Create activities under **Aktivitas** and add a featured image when available. Create articles as regular WordPress posts; they appear on the page with the `artikel` slug.
 
-## AI assistance and your edits
+### Forms
 
-AI assistance was used to build the initial theme structure, templates, styling, responsive states, WordPress content integration, form handling, and this documentation. No user modifications have been recorded yet. Review and adjust company details, training copy, images, and navigation before presenting the project as your own work. This README does not claim that you have completed changes that have not happened.
+- Contact inquiries are stored under **Pesan Masuk** in the dashboard.
+- Training registration is sent to the administration email in **Settings → General** with `wp_mail()`.
+- Configure SMTP for dependable email delivery. A successful local `wp_mail()` result confirms handoff, not arrival in the inbox.
 
-## Assets
+## AI assistance and my contribution
 
-The logo and two training photographs are crops from the supplied design reference images, used with the user's approval. Replace them with the original source files when available for better image quality and easier brand updates. Certification marks are also cropped from the supplied footer reference.
+AI assistance was used to create and refine the theme structure, PHP templates, custom post types and form handlers, CSS, JavaScript interactions, responsive rules, and parts of the page copy. I supplied the design references and project requirements, reviewed the local pages, identified visual and navigation issues, and guided the revisions with screenshots and feedback. I also revised the Contact page template and its related `kt-*` styling. I will explain the implementation and the changes I made myself during the interview.
+
+The logo, certification marks, and training photographs in `assets/images/` were cropped from the supplied design references with permission.
+
+## Verification
+
+- PHP syntax checked for all theme templates and `functions.php`.
+- JavaScript syntax checked for `assets/js/main.js` and `assets/js/forms.js`.
+- Local homepage, catalog, training detail, activity, contact, article, and registration routes returned HTTP 200.
+- The home hero was visually reviewed at 630 px. Verify the remaining target viewport sizes and test email delivery in the final review environment.

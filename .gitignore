@@ -1,0 +1,21 @@
+# Local WordPress configuration and secrets
+/wp-config.php
+/.env
+/.env.*
+!/.env.example
+
+# Local database exports and backups
+*.sql
+*.sql.gz
+*.dump
+
+# Generated WordPress content and caches
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/upgrade/
+/wp-content/backup*/
+
+# Local tooling
+.DS_Store
+Thumbs.db
+*.log
