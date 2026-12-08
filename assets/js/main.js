@@ -1,3 +1,4 @@
+/* Inisialisasi tunggal agar handler scroll dan observer tidak terpasang ganda. */
 (() => {
 	'use strict';
 
@@ -9,19 +10,6 @@
 	const header = document.querySelector('[data-site-header]');
 	const desktopQuery = window.matchMedia('(min-width: 821px)');
 	const hasIO = 'IntersectionObserver' in window;
-
-	/* ------------------------------------------------------------------
-	 * Filter katalog pelatihan
-	 * ------------------------------------------------------------------ */
-	const trainingFilter = document.querySelector('[data-training-filter]');
-	if (trainingFilter) {
-		trainingFilter.querySelectorAll('select').forEach((select) => {
-			select.addEventListener('change', () => {
-				if (typeof trainingFilter.requestSubmit === 'function') trainingFilter.requestSubmit();
-				else trainingFilter.submit();
-			});
-		});
-	}
 
 	/* ------------------------------------------------------------------
 	 * Menu mobile
@@ -102,8 +90,24 @@
 		setSearch(false);
 	});
 
+	/* Scroll halus hanya untuk tab detail dan tombol Kirim Pesan; roda mouse tetap native. */
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('[data-detail-tabs] a[href^="#"], a[href="#kirim-pesan"]');
+		if (!link) return;
+		const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+		if (!target) return;
+		event.preventDefault();
+		if (window.location.hash !== link.hash) window.history.pushState(null, '', link.hash);
+		target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+	});
+
 	/* ------------------------------------------------------------------
 	 * Scroll: header berubah, progress bar, tombol kembali ke atas
+	 *
+	 * Dioptimalkan: tidak ada pembacaan layout (getComputedStyle,
+	 * getBoundingClientRect, scrollHeight) di dalam handler scroll.
+	 * Ukuran di-cache dan hanya diukur ulang saat resize / tinggi body berubah.
+	 * DOM hanya ditulis saat nilainya benar-benar berubah.
 	 * ------------------------------------------------------------------ */
 	const progressBar = document.createElement('div');
 	progressBar.className = 'scroll-progress';
@@ -115,38 +119,74 @@
 	toTop.className = 'back-to-top';
 	toTop.setAttribute('aria-label', i18n.backToTop || 'Kembali ke atas');
 	toTop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"></path></svg>';
-	toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+	// Tombol kembali ke atas memakai guliran langsung agar tidak memulai animasi saat scroll roda.
+	toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'auto' }));
 	document.body.appendChild(toTop);
 
-	// Admin bar WordPress: di layar <=600px posisinya absolute (ikut ter-scroll), jadi offset header dihitung ulang
+	// Admin bar WordPress: di layar <=600px posisinya absolute (ikut ter-scroll)
 	const adminBar = document.getElementById('wpadminbar');
-	const syncAdminBar = () => {
+	let adminAbsolute = false;
+	let adminHeight = 0;
+	let lastAdminOffset = null;
+	let maxScroll = 0;
+
+	const measure = () => {
+		maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
 		if (!adminBar) return;
-		if (window.getComputedStyle(adminBar).position === 'fixed') {
+		adminAbsolute = window.getComputedStyle(adminBar).position !== 'fixed';
+		adminHeight = adminBar.offsetHeight;
+		if (!adminAbsolute) {
 			document.body.style.removeProperty('--adminbar-offset');
-		} else {
-			document.body.style.setProperty('--adminbar-offset', `${Math.max(0, Math.round(adminBar.getBoundingClientRect().bottom))}px`);
+			lastAdminOffset = null;
 		}
 	};
-	window.addEventListener('resize', syncAdminBar);
-
-	let ticking = false;
-	const onScroll = () => {
-		syncAdminBar();
-		const y = window.scrollY;
-		const max = root.scrollHeight - window.innerHeight;
-		if (header) header.classList.toggle('is-scrolled', y > 24);
-		progressBar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-		toTop.classList.toggle('is-visible', y > 600);
-		ticking = false;
+	const applyAdminOffset = (y) => {
+		if (!adminBar || !adminAbsolute) return;
+		const offset = Math.max(0, adminHeight - y);
+		if (offset === lastAdminOffset) return;
+		lastAdminOffset = offset;
+		document.body.style.setProperty('--adminbar-offset', `${offset}px`);
 	};
+
+	let scrolled = false;
+	let showTop = false;
+	let lastProgress = -1;
+	let ticking = false;
+
+	const render = () => {
+		ticking = false;
+		const y = window.scrollY;
+
+		// Hysteresis: tidak bolak-balik di sekitar ambang batas
+		if (header) {
+			if (!scrolled && y > 40) { scrolled = true; header.classList.add('is-scrolled'); }
+			else if (scrolled && y < 8) { scrolled = false; header.classList.remove('is-scrolled'); }
+		}
+
+		const progress = maxScroll > 0 ? Math.min(y / maxScroll, 1) : 0;
+		if (Math.abs(progress - lastProgress) > 0.001) {
+			lastProgress = progress;
+			progressBar.style.transform = `scaleX(${progress})`;
+		}
+
+		const wantTop = y > 600;
+		if (wantTop !== showTop) { showTop = wantTop; toTop.classList.toggle('is-visible', wantTop); }
+
+		applyAdminOffset(y);
+	};
+
 	window.addEventListener('scroll', () => {
-		if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+		if (!ticking) { ticking = true; window.requestAnimationFrame(render); }
 	}, { passive: true });
-	onScroll();
+	window.addEventListener('resize', () => { measure(); render(); });
+	window.addEventListener('load', () => { measure(); render(); });
+	if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+	measure();
+	render();
 
 	/* ------------------------------------------------------------------
 	 * Filter katalog: kirim otomatis, penanda filter aktif, state loading
+	 * (hanya satu listener 'change' — sebelumnya terpasang dua kali)
 	 * ------------------------------------------------------------------ */
 	const filter = document.querySelector('[data-training-filter]');
 	if (filter) {
@@ -177,10 +217,12 @@
 
 	/* ------------------------------------------------------------------
 	 * Animasi muncul saat di-scroll
+	 * .detail-section & .registration-card dikeluarkan: elemen besar/sticky
+	 * yang di-transform membuat layer raksasa dan memicu repaint mahal.
 	 * ------------------------------------------------------------------ */
 	if (!reduceMotion && hasIO) {
 		const targets = document.querySelectorAll(
-			'[data-reveal], .training-card, .training-group > h2, .pagination, .empty-state, .detail-section, .registration-card, .related-training h2, .detail-facts p, .act-month__label, .act-item, .blog-featured, .blog-section-title, .blog-card, .activity-card, .activity-story-hero__copy, .activity-story-hero__visual, .activity-reading, .activity-story-note'
+			'[data-reveal], .training-card, .training-group > h2, .pagination, .empty-state, .related-training h2, .detail-facts p, .act-month__label, .act-item, .blog-featured, .blog-section-title, .blog-card, .activity-card, .activity-story-hero__copy, .activity-story-hero__visual, .activity-reading, .activity-story-note'
 		);
 		const observer = new IntersectionObserver((entries, obs) => {
 			entries.forEach((entry) => {
@@ -207,21 +249,37 @@
 
 	/* ------------------------------------------------------------------
 	 * Tab detail pelatihan (penanda section aktif)
+	 * Tidak lagi memakai scrollIntoView() — itu memicu smooth-scroll yang
+	 * bisa memotong gerakan scroll pengguna. Sekarang hanya menggeser
+	 * kontainer tab secara horizontal, dan hanya saat tab aktif berganti.
 	 * ------------------------------------------------------------------ */
 	const tabs = document.querySelector('[data-detail-tabs]');
 	if (tabs) {
 		const links = [...tabs.querySelectorAll('a[href^="#"]')];
 		const sections = links.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+		const scroller = tabs.querySelector('.detail-tabs__inner') || tabs;
+		let currentId = null;
+
+		const activate = (id) => {
+			if (id === currentId) return;
+			currentId = id;
+			let activeLink = null;
+			links.forEach((link) => {
+				const active = link.hash === `#${id}`;
+				link.classList.toggle('is-active', active);
+				if (active) activeLink = link;
+			});
+			if (activeLink && scroller.scrollWidth > scroller.clientWidth) {
+				const a = activeLink.getBoundingClientRect();
+				const s = scroller.getBoundingClientRect();
+				const left = scroller.scrollLeft + (a.left - s.left) - (s.width - a.width) / 2;
+				scroller.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
+			}
+		};
+
 		if (hasIO && sections.length) {
 			const observer = new IntersectionObserver((entries) => {
-				entries.forEach((entry) => {
-					if (!entry.isIntersecting) return;
-					links.forEach((link) => {
-						const active = link.hash === `#${entry.target.id}`;
-						link.classList.toggle('is-active', active);
-						if (active) link.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
-					});
-				});
+				entries.forEach((entry) => { if (entry.isIntersecting) activate(entry.target.id); });
 			}, { rootMargin: '-25% 0px -65% 0px' });
 			sections.forEach((section) => observer.observe(section));
 		}
@@ -263,7 +321,7 @@
 		// Setelah pindah langkah, pastikan bagian atas form terlihat (penting di HP)
 		const keepFormInView = () => {
 			if (form.getBoundingClientRect().top < 80) {
-				form.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+				form.scrollIntoView({ block: 'start', behavior: 'auto' });
 			}
 		};
 

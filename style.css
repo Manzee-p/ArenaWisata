@@ -2,6 +2,22 @@
 Theme Name: Arena Wisata Theme
 Author: Asep Rohman
 Description: Custom WordPress Theme
-Version: 1.15
+Version: 1.16
 Text Domain: arena-wisata
 */
+
+
+/* Header lengket tetap putih solid dan tinggi tetap saat status scroll berubah. */
+html body .site-header[data-site-header].is-scrolled,
+html body.home .site-header[data-site-header].is-scrolled {
+	background-color: #fff;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+html body .site-header[data-site-header] .site-header__inner,
+html body .site-header[data-site-header].is-scrolled .site-header__inner,
+html body.home .site-header[data-site-header] .site-header__inner,
+html body.home .site-header[data-site-header].is-scrolled .site-header__inner {
+	min-height: var(--header-h, 96px);
+	transition: none;
+}
