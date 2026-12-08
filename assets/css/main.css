@@ -107,7 +107,7 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
 .detail-tabs a.is-active { color: var(--blue); border-color: var(--blue); }
 .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 30px; align-items: start; padding-top: 64px; padding-bottom: 76px; }
 .detail-content { min-width: 0; }
-.detail-section { margin-bottom: 48px; scroll-margin-top: 85px; }
+.detail-section { margin-bottom: 48px; scroll-margin-top: calc(var(--header-h, 96px) + 54px + var(--adminbar-offset, 0px) + 16px); }
 .detail-section h2 { margin: 0 0 22px; font-size: clamp(27px, 3vw, 36px); letter-spacing: -.02em; line-height: 1.2; }
 .entry-content { color: #5f697b; font-size: 16px; line-height: 1.65; }
 .entry-content > :first-child { margin-top: 0; }
@@ -122,7 +122,7 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
 .schedule-table { display: grid; gap: 10px; }
 .schedule-table__row { display: grid; grid-template-columns: 1.2fr .9fr .7fr; gap: 16px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 9px; color: #596275; }
 .schedule-table__row--head { color: var(--white); background: #141d3a; border-color: #141d3a; font-weight: 700; }
-.registration-card { padding: 28px; border: 1px solid #d8dce2; border-radius: 16px; background: var(--white); }
+.registration-card { width: 100%; min-width: 0; padding: 28px; border: 1px solid #d8dce2; border-radius: 16px; background: var(--white); }
 .registration-card h2 { margin: 0 0 22px; font-size: 22px; line-height: 1.25; }
 .contact-form { display: grid; gap: 16px; }
 .contact-form label, .multistep-form label { display: grid; gap: 7px; font-weight: 700; }
@@ -204,8 +204,8 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
 	.site-header__actions { gap: 12px; }
 	.button--header { min-width: 128px; padding-inline: 18px; }
 	.training-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.detail-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; }
-	.registration-card { padding: 22px; }
+	.detail-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+	.registration-card { width: min(100%, 620px); justify-self: center; padding: 22px; }
 	.site-footer__inner { grid-template-columns: minmax(0, 1.6fr) minmax(130px, .6fr) minmax(200px, .8fr); gap: 38px; }
 }
 
@@ -531,7 +531,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 
 /* ---------- Halaman detail & registrasi ---------- */
 .detail-tabs { top: calc(var(--header-h) + var(--adminbar-offset, 0px)); }
-.detail-section { scroll-margin-top: calc(var(--header-h) + 70px); }
+.detail-section { scroll-margin-top: calc(var(--header-h) + 54px + var(--adminbar-offset, 0px) + 16px); }
 .detail-tabs a { transition: color .2s, border-color .2s; }
 .curriculum summary { transition: background-color .2s; }
 .curriculum summary:hover { background: #e4ebf5; }
@@ -541,8 +541,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .form-step:not([hidden]) { animation: stepIn .38s var(--ease) both; }
 .step-progress__bars span { transition: background-color .35s ease; }
 .multistep-form input:user-invalid, .multistep-form textarea:user-invalid { border-color: #d54949; box-shadow: 0 0 0 4px rgb(213 73 73 / 12%); }
-@media (min-width: 821px) {
-	.registration-card { position: sticky; top: calc(var(--header-h) + 64px); }
+@media (min-width: 1101px) {
+	.registration-card { position: sticky; top: calc(var(--header-h) + 54px + var(--adminbar-offset, 0px) + 16px); }
 }
 
 /* ---------- Scroll progress & tombol kembali ke atas ---------- */
