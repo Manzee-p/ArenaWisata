@@ -17,13 +17,24 @@ WordPress, PHP, HTML5, CSS3, vanilla JavaScript, and MySQL/MariaDB. No frontend 
 
 ## Installation
 
-The WordPress database and Media Library uploads are not included in this repository.
+This repository contains the theme only. It does not include WordPress core, the site database, or Media Library uploads. The GitHub ZIP can be installed on an existing WordPress site.
+
+### Install from GitHub ZIP
+
+1. Open [the ArenaWisata GitHub repository](https://github.com/Manzee-p/ArenaWisata) and choose **Code → Download ZIP**.
+2. Sign in to the WordPress dashboard and open **Appearance → Themes → Add New Theme → Upload Theme**.
+3. Choose the downloaded ZIP, select **Install Now**, then **Activate** the **Arena Wisata Theme**.
+4. If WordPress cannot read the ZIP, extract it and copy the theme folder containing `style.css` into `wp-content/themes/arena-wisata-theme`.
+5. Save **Settings → Permalinks** once to refresh WordPress routes.
+
+### Install from a local clone
 
 1. Set up a WordPress site with a database using Laragon or another compatible local server.
-2. Clone this repository directly into `wp-content/themes/arena-wisata-theme`.
+2. Clone this repository directly into `wp-content/themes/arena-wisata-theme`:
+   `git clone https://github.com/Manzee-p/ArenaWisata.git wp-content/themes/arena-wisata-theme`
 3. Keep `wp-config.php` in the WordPress root. Create it from `wp-config-sample.php` and enter your local database settings. Never add it to this repository.
 4. In **Appearance → Themes**, activate **Arena Wisata Theme**.
-5. In **Settings → Permalinks**, save once to refresh WordPress routes.
+5. Save **Settings → Permalinks** once to refresh WordPress routes.
 6. Create pages with the slugs `artikel`, `aktivitas`, `kontak`, and `pendaftaran`. Choose the **Kontak** and **Pendaftaran Pelatihan** templates where available.
 7. Assign menus under **Appearance → Menus**. A primary navigation fallback is available when no menu is assigned.
 8. Configure company details and social links in **Appearance → Customize → Informasi perusahaan Arena Wisata**.
@@ -50,7 +61,13 @@ Create activities under **Aktivitas** and add a featured image when available. C
 
 ## AI assistance and my contribution
 
-AI assistance was used to create and refine the theme structure, PHP templates, custom post types and form handlers, CSS, JavaScript interactions, responsive rules, and parts of the page copy. I supplied the design references and project requirements, reviewed the local pages, identified visual and navigation issues, and guided the revisions with screenshots and feedback. I also revised the Contact page template and its related `kt-*` styling. I will explain the implementation and the changes I made myself during the interview.
+### Work assisted by AI
+
+AI helped draft and revise the theme's PHP templates, WordPress hooks and custom content types, form validation and storage, CSS, JavaScript interactions, responsive layouts, animations, and some page copy. AI also helped diagnose and fix issues identified during review, including navigation, card layout, form feedback, and detail-page scrolling.
+
+### My work
+
+I provided the assignment requirements and design references, chose which parts of the reference images to follow, and decided how the pages and navigation should behave. I reviewed the site in the local WordPress browser, tried the forms and navigation, identified visual and functional problems, and reported them with screenshots and specific corrections. I directed the revisions and checked the results. I will distinguish AI-generated code from my own decisions and testing when explaining the project.
 
 The logo, certification marks, and training photographs in `assets/images/` were cropped from the supplied design references with permission.
 
