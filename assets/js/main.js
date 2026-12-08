@@ -11,6 +11,19 @@
 	const hasIO = 'IntersectionObserver' in window;
 
 	/* ------------------------------------------------------------------
+	 * Filter katalog pelatihan
+	 * ------------------------------------------------------------------ */
+	const trainingFilter = document.querySelector('[data-training-filter]');
+	if (trainingFilter) {
+		trainingFilter.querySelectorAll('select').forEach((select) => {
+			select.addEventListener('change', () => {
+				if (typeof trainingFilter.requestSubmit === 'function') trainingFilter.requestSubmit();
+				else trainingFilter.submit();
+			});
+		});
+	}
+
+	/* ------------------------------------------------------------------
 	 * Menu mobile
 	 * ------------------------------------------------------------------ */
 	const menuButton = document.querySelector('[data-menu-toggle]');
@@ -268,7 +281,9 @@
 			renderStep();
 			keepFormInView();
 		});
-		back?.addEventListener('click', () => {
+		back?.addEventListener('click', (event) => {
+			event.preventDefault();
+			if (activeStep === 0) return;
 			activeStep = Math.max(activeStep - 1, 0);
 			renderStep();
 			keepFormInView();

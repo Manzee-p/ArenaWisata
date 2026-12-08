@@ -78,6 +78,7 @@ $add_args = array_filter(
 	<section class="catalog-results" aria-label="<?php esc_attr_e( 'Cari dan pilih pelatihan', 'arena-wisata' ); ?>">
 		<div class="content-shell">
 			<form id="hasil" class="training-filter" method="get" action="<?php echo esc_url( $current_url ); ?>#hasil" data-training-filter>
+				<input type="hidden" name="post_type" value="training">
 				<div class="training-filter__search">
 					<label class="screen-reader-text" for="training-search"><?php esc_html_e( 'Cari pelatihan atau kompetensi', 'arena-wisata' ); ?></label>
 					<input id="training-search" type="search" name="training_search" value="<?php echo esc_attr( $search_term ); ?>" autocomplete="off" enterkeyhint="search" placeholder="<?php esc_attr_e( 'Cari pelatihan atau kompetensi...', 'arena-wisata' ); ?>">

@@ -4,6 +4,11 @@ get_header();
 $training_id = absint( $_GET['training_id'] ?? 0 );
 $training    = $training_id ? get_post( $training_id ) : null;
 $training_title = ( $training && 'training' === $training->post_type ) ? get_the_title( $training ) : '';
+$registration_page_id      = get_queried_object_id();
+$registration_return_url = $registration_page_id ? get_permalink( $registration_page_id ) : home_url( '/' );
+if ( $training_id ) {
+	$registration_return_url = add_query_arg( 'training_id', $training_id, $registration_return_url );
+}
 $registration_status = sanitize_key( $_GET['registration'] ?? '' );
 while ( have_posts() ) : the_post();
 	?>
@@ -32,6 +37,7 @@ while ( have_posts() ) : the_post();
 					</div>
 					<input type="hidden" name="action" value="arena_training_registration">
 					<?php wp_nonce_field( 'arena_training_registration', 'arena_registration_nonce' ); ?>
+					<input type="hidden" name="return_url" value="<?php echo esc_url( $registration_return_url ); ?>">
 					<fieldset class="form-step is-active" data-form-step>
 						<legend><?php esc_html_e( 'Informasi Pelatihan', 'arena-wisata' ); ?></legend>
 						<div class="form-step__grid">

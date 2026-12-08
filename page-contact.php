@@ -72,6 +72,7 @@ $map_url = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $a
 					<h2><?php esc_html_e( 'Kirim pesan', 'arena-wisata' ); ?></h2>
 					<input type="hidden" name="action" value="arena_contact">
 					<?php wp_nonce_field( 'arena_contact_form', 'arena_contact_nonce' ); ?>
+					<input type="hidden" name="return_url" value="<?php echo esc_url( get_permalink() ); ?>">
 
 					<div class="kt-form__grid">
 						<label class="kt-field">

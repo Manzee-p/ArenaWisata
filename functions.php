@@ -129,6 +129,13 @@ function arena_wisata_store_inquiry( $kind, $fields ) {
 	);
 }
 
+function arena_wisata_form_return_url( $field_name, $template_file ) {
+	$pages     = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => $template_file, 'number' => 1 ) );
+	$fallback  = $pages ? get_permalink( $pages[0] ) : home_url( '/' );
+	$requested = isset( $_POST[ $field_name ] ) ? esc_url_raw( wp_unslash( $_POST[ $field_name ] ) ) : '';
+	return wp_validate_redirect( $requested, $fallback );
+}
+
 function arena_wisata_handle_contact() {
 	if ( ! isset( $_POST['arena_contact_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['arena_contact_nonce'] ) ), 'arena_contact_form' ) ) {
 		wp_die( esc_html__( 'Permintaan tidak dapat diverifikasi. Silakan muat ulang halaman.', 'arena-wisata' ) );
@@ -140,7 +147,7 @@ function arena_wisata_handle_contact() {
 		'Subjek'  => sanitize_text_field( wp_unslash( $_POST['subject'] ?? '' ) ),
 		'Pesan'   => sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) ),
 	);
-	$back = wp_get_referer() ? wp_get_referer() : home_url( '/' );
+	$back = arena_wisata_form_return_url( 'return_url', 'page-contact.php' );
 	if ( ! $fields['Nama'] || ! is_email( $fields['Email'] ) || ! $fields['Subjek'] || ! $fields['Pesan'] ) {
 		wp_safe_redirect( add_query_arg( 'contact', 'invalid', $back ) );
 		exit;
@@ -253,7 +260,7 @@ function arena_wisata_handle_registration() {
 		'phone'          => sanitize_text_field( wp_unslash( $_POST['phone'] ?? '' ) ),
 		'message'        => sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) ),
 	);
-	$back = wp_get_referer() ? wp_get_referer() : home_url( '/' );
+	$back = arena_wisata_form_return_url( 'return_url', 'page-register.php' );
 	if ( ! $fields['training_title'] || ! $fields['participants'] || ! $fields['company'] || ! $fields['full_name'] || ! is_email( $fields['email'] ) || ! $fields['phone'] ) {
 		wp_safe_redirect( add_query_arg( 'registration', 'invalid', $back ) );
 		exit;
